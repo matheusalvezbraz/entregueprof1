@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Comprar Jogos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Estilos do carrinho atualizados */
+        .cart-section {
+            margin-bottom: 25px;
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cart-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .cart-count {
+            color: var(--primary-color);
+            font-size: 0.9em;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+        
+        .cart-items {
+            max-height: 50vh;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) rgba(58, 134, 255, 0.1);
+            padding-right: 8px;
+            margin-right: -8px;
+        }
+        
+        .cart-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .cart-items::-webkit-scrollbar-track {
+            background: rgba(58, 134, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        .cart-items::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+        
+        .cart-items::-webkit-scrollbar-thumb:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .empty-cart-message {
+            text-align: center;
+            color: var(--text-color);
+            opacity: 0.7;
+            padding: 30px 0;
+            font-style: italic;
+        }
+        
+        .cart-item {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item:hover {
+            background: rgba(58, 134, 255, 0.05);
+        }
+        
+        .cart-item-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .cart-item-name {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .cart-item-price {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .cart-item-controls button {
+            background: rgba(58, 134, 255, 0.2);
+            border: none;
+            color: var(--primary-color);
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .cart-item-controls button:hover {
+            background: rgba(58, 134, 255, 0.4);
+        }
+        
+        .cart-item-quantity {
+            margin: 0 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .cart-item-remove {
+            margin-left: auto;
+            background: rgba(255, 0, 0, 0.1) !important;
+            color: #ff5555 !important;
+        }
+        
+        .cart-item-remove:hover {
+            background: rgba(255, 0, 0, 0.2) !important;
+        }
+        
+        .cart-item-total {
+            text-align: right;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(58, 134, 255, 0.3);
+        }
+        
+        /* Ajustes para mobile */
+        @media (max-width: 768px) {
+            .cart-items {
+                max-height: 30vh;
+            }
+            
+            .cart-item-controls button {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+       <header>
+    <div class="container">
+        <div class="logo">
+            <a href="index.html"><h1>Game<span>Store</span></h1></a>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="buy.html">Comprar Jogos</a></li>
+                <li><a href="about.html">Sobre</a></li>
+                <li><a href="support.html">Suporte</a></li>
+                <!-- ADICIONE ESTA LINHA -->
+                <li><a href="admin.index.html" style="color: #ff5555;"><i class="fas fa-lock"></i> Admin</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <a href="cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn login-btn">Login</a>
+                <a href="register.html" class="btn register-btn">Cadastre-se</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+    <main class="buy-page">
+        <div class="container">
+            <div class="buy-header">
+                <h2>Comprar Jogos</h2>
+                <p>Selecione os jogos que deseja adicionar ao carrinho</p>
+            </div>
+            
+            <div class="buy-content">
+                <div class="game-selection">
+                    <div class="game-option" data-game="fortnite">
+                        <img src="fortniteemg.webp" alt="Fortnite">
+                        <span>Fortnite - R$ 50,00</span>
+                    </div>
+                    <div class="game-option" data-game="minecraft">
+                        <img src="minecraftemg.webp" alt="Minecraft">
+                        <span>Minecraft - R$ 80,00</span>
+                    </div>
+                    <div class="game-option" data-game="gtav">
+                        <img src="gtavemg.jpg" alt="GTA V">
+                        <span>GTA V - R$ 120,00</span>
+                    </div>
+                    <div class="game-option" data-game="valorant">
+                        <img src="valorantemg.jpg_large" alt="Valorant">
+                        <span>Valorant - R$ 30,00</span>
+                    </div>
+                    <div class="game-option" data-game="fifa23">
+                        <img src="FIFA23EMG.jpg" alt="FIFA 23">
+                        <span>FIFA 23 - R$ 300,00</span>
+                    </div>
+                    <div class="game-option" data-game="ROBLOX">
+                        <img src="ROBLOXEMG.jpg" alt="ROBLOX">
+                        <span>ROBLOX - R$ 10,00</span>
+                    </div>
+                    <div class="game-option" data-game="Fall Guys">
+                        <img src="fall-guys-1920-x-1080-background-ce962lu2wvqf1w6v.jpg" alt="Fall Guys">
+                        <span>Fall Guys - R$ 50,00</span>
+                    </div>
+                    <div class="game-option" data-game="codmw2">
+                        <img src="callofdutyemg.jpeg" alt="COD: MW2">
+                        <span>COD: MW2 - R$ 350,00</span>
+                    </div>
+                </div>
+                
+                <div class="purchase-form">
+                    <div class="cart-section">
+                        <h3>Seu Carrinho <span id="cart-count-display" class="cart-count">(0)</span></h3>
+                        <div id="cart-items" class="cart-items">
+                            <p class="empty-cart-message">Seu carrinho está vazio</p>
+                        </div>
+                        <div class="cart-total">
+                            <span>Total</span>
+                            <span id="cart-total-price">R$ 0,00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-methods">
+                        <h3>Métodos de pagamento</h3>
+                        <div class="methods-grid">
+                            <div class="method-option active" data-method="pix">
+                                <i class="fas fa-qrcode"></i>
+                                <span>PIX</span>
+                            </div>
+                            <div class="method-option" data-method="credit">
+                                <i class="far fa-credit-card"></i>
+                                <span>Cartão</span>
+                            </div>
+                            <div class="method-option" data-method="paypal">
+                                <i class="fab fa-paypal"></i>
+                                <span>PayPal</span>
+                            </div>
+                            <div class="method-option" data-method="crypto">
+                                <i class="fab fa-bitcoin"></i>
+                                <span>Cripto</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" id="checkout-btn" class="btn buy-btn">Finalizar Compra</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <h2>Game<span>Store</span></h2>
+                <p>© 2023 GameStore. Todos os direitos reservados.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Links</h3>
+                <ul>
+                    <li><a href="#">Termos de Serviço</a></li>
+                    <li><a href="#">Política de Privacidade</a></li>
+                    <li><a href="support.html">FAQ</a></li>
+                    <li><a href="support.html">Contato</a></li>
+                </ul>
+            </div>
+            <div class="footer-social">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Preços e nomes dos jogos
+            const gamePrices = {
+                'fortnite': 50,
+                'minecraft': 80,
+                'gtav': 120,
+                'valorant': 30,
+                'fifa23': 300,
+                'ROBLOX': 10,
+                'Fall Guys': 50,
+                'codmw2': 350
+            };
+
+            const gameNames = {
+                'fortnite': 'Fortnite',
+                'minecraft': 'Minecraft',
+                'gtav': 'GTA V',
+                'valorant': 'Valorant',
+                'fifa23': 'FIFA 23',
+                'ROBLOX': 'ROBLOX',
+                'Fall Guys': 'Fall Guys',
+                'codmw2': 'COD: MW2'
+            };
+
+            // Carrega carrinho do localStorage
+            let cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+            updateCartCount();
+            
+            // Seleção de jogos
+            document.querySelectorAll('.game-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const gameId = this.getAttribute('data-game');
+                    addToCart(gameId, gameNames[gameId], gamePrices[gameId]);
+                });
+            });
+
+            // Adiciona item ao carrinho
+            function addToCart(gameId, gameName, gamePrice) {
+                const existingItem = cart.find(item => item.id === gameId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: gameId,
+                        name: gameName,
+                        price: gamePrice,
+                        quantity: 1
+                    });
+                }
+                
+                saveCart();
+                updateCartDisplay();
+                
+                // Feedback visual
+                const addedItem = document.createElement('div');
+                addedItem.className = 'added-to-cart-feedback';
+                addedItem.textContent = `${gameName} adicionado ao carrinho!`;
+                document.body.appendChild(addedItem);
+                
+                setTimeout(() => {
+                    addedItem.remove();
+                }, 2000);
+            }
+
+            // Atualiza exibição do carrinho
+            function updateCartDisplay() {
+                const cartItemsContainer = document.getElementById('cart-items');
+                const cartTotalElement = document.getElementById('cart-total-price');
+                const cartCountElement = document.getElementById('cart-count-display');
+                
+                // Atualiza contador
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountElement.textContent = `(${totalItems})`;
+                document.getElementById('cart-count').textContent = totalItems;
+                
+                // Limpa o carrinho
+                cartItemsContainer.innerHTML = '';
+                
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="empty-cart-message">Seu carrinho está vazio</p>';
+                    cartTotalElement.textContent = 'R$ 0,00';
+                    return;
+                }
+                
+                let total = 0;
+                
+                // Adiciona cada item do carrinho
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'cart-item';
+                    itemElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <span class="cart-item-name">${item.name}</span>
+                            <span class="cart-item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="cart-item-decrease" data-id="${item.id}">-</button>
+                            <span class="cart-item-quantity">${item.quantity}</span>
+                            <button class="cart-item-increase" data-id="${item.id}">+</button>
+                            <button class="cart-item-remove" data-id="${item.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="cart-item-total">
+                            R$ ${itemTotal.toFixed(2).replace('.', ',')}
+                        </div>
+                    `;
+                    
+                    cartItemsContainer.appendChild(itemElement);
+                });
+                
+                // Atualiza o total
+                cartTotalElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+                
+                // Adiciona eventos aos botões
+                addCartItemEvents();
+            }
+            
+            // Adiciona eventos aos itens do carrinho
+            function addCartItemEvents() {
+                document.querySelectorAll('.cart-item-increase').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const gameId = this.getAttribute('data-id');
+                        const item = cart.find(item => item.id === gameId);
+                        if (item) {
+                            item.quantity += 1;
+                            saveCart();
+                            updateCartDisplay();
+                            this.closest('.cart-item').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.cart-item-decrease').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const gameId = this.getAttribute('data-id');
+                        const itemIndex = cart.findIndex(item => item.id === gameId);
+                        
+                        if (itemIndex !== -1) {
+                            if (cart[itemIndex].quantity > 1) {
+                                cart[itemIndex].quantity -= 1;
+                            } else {
+                                cart.splice(itemIndex, 1);
+                            }
+                            saveCart();
+                            updateCartDisplay();
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.cart-item-remove').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const gameId = this.getAttribute('data-id');
+                        const itemIndex = cart.findIndex(item => item.id === gameId);
+                        
+                        if (itemIndex !== -1) {
+                            cart.splice(itemIndex, 1);
+                            saveCart();
+                            updateCartDisplay();
+                        }
+                    });
+                });
+            }
+            
+            // Seleção de método de pagamento
+            document.querySelectorAll('.method-option').forEach(method => {
+                method.addEventListener('click', function() {
+                    document.querySelectorAll('.method-option').forEach(m => {
+                        m.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Botão de finalizar compra
+            document.getElementById('checkout-btn').addEventListener('click', function() {
+                if (cart.length === 0) {
+                    alert('Seu carrinho está vazio! Adicione jogos antes de finalizar a compra.');
+                    return;
+                }
+                
+                const selectedMethod = document.querySelector('.method-option.active').getAttribute('data-method');
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                
+                let message = 'Compra finalizada com sucesso!\n\n';
+                message += 'Itens:\n';
+                cart.forEach(item => {
+                    message += `• ${item.name} - ${item.quantity}x R$ ${item.price.toFixed(2)} = R$ ${(item.price * item.quantity).toFixed(2)}\n`;
+                });
+                message += `\nTotal: R$ ${total.toFixed(2)}\n`;
+                message += `Método de pagamento: ${selectedMethod.charAt(0).toUpperCase() + selectedMethod.slice(1)}`;
+                
+                alert(message);
+                
+                // Limpa o carrinho após a compra
+                cart = [];
+                saveCart();
+                updateCartDisplay();
+            });
+            
+            // Funções auxiliares
+            function saveCart() {
+                localStorage.setItem('gameStoreCart', JSON.stringify(cart));
+                updateCartCount();
+            }
+            
+            function updateCartCount() {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').textContent = totalItems;
+                document.getElementById('cart-count-display').textContent = `(${totalItems})`;
+            }
+            
+            // Marca link ativo no menu
+            const currentPage = location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('nav a').forEach(link => {
+                if(link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    <style>
+        /* Feedback visual ao adicionar item */
+        .added-to-cart-feedback {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; bottom: 0; }
+            10% { opacity: 1; bottom: 20px; }
+            90% { opacity: 1; bottom: 20px; }
+            100% { opacity: 0; bottom: 0; }
+        }
+    </style>
+</body>
+</html>

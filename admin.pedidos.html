@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Admin Pedidos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .admin-header {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.3);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-logo h2 {
+            background: linear-gradient(90deg, #3a86ff, #83aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .admin-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .admin-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-menu a:hover, .admin-menu a.active {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-content {
+            margin-top: 80px;
+            padding: 30px 0;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .orders-table-container {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+        
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .orders-table th {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.3);
+        }
+        
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.1);
+            color: var(--text-color);
+        }
+        
+        .orders-table tr:hover {
+            background: rgba(58, 134, 255, 0.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .view-btn {
+            color: var(--primary-color);
+            background: rgba(58, 134, 255, 0.1);
+        }
+        
+        .view-btn:hover {
+            background: rgba(58, 134, 255, 0.2);
+        }
+        
+        .delete-btn {
+            color: #ff5555;
+            background: rgba(255, 85, 85, 0.1);
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 85, 85, 0.2);
+        }
+        
+        .logout-btn {
+            background: rgba(255, 85, 85, 0.2);
+            color: #ff5555;
+            border: 1px solid rgba(255, 85, 85, 0.5);
+            padding: 8px 16px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 85, 85, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .close-modal:hover {
+            color: #ff5555;
+        }
+        
+        .order-details {
+            margin-bottom: 20px;
+        }
+        
+        .order-detail-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .order-detail-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            width: 150px;
+        }
+        
+        .order-items {
+            margin-top: 20px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-cancelled {
+            background: rgba(255, 85, 85, 0.2);
+            color: #ff5555;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-select {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            background: rgba(15, 15, 27, 0.5);
+            color: var(--text-color);
+        }
+        
+        .filter-section {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(15, 15, 27, 0.5);
+            color: var(--text-color);
+        }
+        
+        .apply-filters {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .apply-filters:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container admin-nav">
+            <div class="admin-logo">
+                <h2>GameStore Admin</h2>
+            </div>
+            
+            <nav>
+                <ul class="admin-menu">
+                    <li><a href="admin.dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="admin.produtos.html"><i class="fas fa-gamepad"></i> Produtos</a></li>
+                    <li><a href="admin.pedidos.html" class="active"><i class="fas fa-shopping-cart"></i> Pedidos</a></li>
+                    <li><a href="admin.usuarios.html"><i class="fas fa-users"></i> Usuários</a></li>
+                </ul>
+            </nav>
+            
+            <div class="admin-user">
+                <span id="adminUsername">Admin</span>
+                <button class="btn logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-content container">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Gerenciar Pedidos</h1>
+                <p>Visualize e gerencie todos os pedidos da loja</p>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="">Todos os status</option>
+                        <option value="pending">Pendente</option>
+                        <option value="completed">Concluído</option>
+                        <option value="cancelled">Cancelado</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateFilter">Data</label>
+                    <input type="date" id="dateFilter">
+                </div>
+                <div class="filter-group">
+                    <label for="customerFilter">Cliente</label>
+                    <input type="text" id="customerFilter" placeholder="Nome do cliente">
+                </div>
+            </div>
+            <button class="apply-filters" id="applyFilters">Aplicar Filtros</button>
+        </div>
+        
+        <div class="orders-table-container">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Data</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <!-- Pedidos serão carregados aqui -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal para visualizar detalhes do pedido -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Detalhes do Pedido</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <div class="order-details">
+                <div class="order-detail-row">
+                    <div class="order-detail-label">ID do Pedido:</div>
+                    <div id="orderId">-</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Cliente:</div>
+                    <div id="orderCustomer">-</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Data:</div>
+                    <div id="orderDate">-</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Status:</div>
+                    <select id="orderStatus" class="status-select">
+                        <option value="pending">Pendente</option>
+                        <option value="completed">Concluído</option>
+                        <option value="cancelled">Cancelado</option>
+                    </select>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Total:</div>
+                    <div id="orderTotal">-</div>
+                </div>
+            </div>
+            
+            <div class="order-items">
+                <h3>Itens do Pedido</h3>
+                <div id="orderItemsList">
+                    <!-- Itens serão carregados aqui -->
+                </div>
+            </div>
+            
+            <button type="button" class="btn auth-btn" id="saveOrderStatus" style="margin-top: 20px; width: 100%;">
+                <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Verificar se o admin está logado
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin.index.html';
+        }
+        
+        // Exibir nome do usuário admin
+        document.getElementById('adminUsername').textContent = localStorage.getItem('adminUsername') || 'Admin';
+        
+        // Botão de logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'admin.index.html';
+        });
+        
+        // Elementos do DOM
+        const ordersTableBody = document.getElementById('ordersTableBody');
+        const orderModal = document.getElementById('orderModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+        const saveOrderStatus = document.getElementById('saveOrderStatus');
+        const applyFilters = document.getElementById('applyFilters');
+        
+        // Carregar pedidos
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('adminOrders')) || [];
+            ordersTableBody.innerHTML = '';
+            
+            if (orders.length === 0) {
+                ordersTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-color); opacity: 0.7;">Nenhum pedido encontrado</td></tr>';
+                return;
+            }
+            
+            // Aplicar filtros
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const customerFilter = document.getElementById('customerFilter').value.toLowerCase();
+            
+            const filteredOrders = orders.filter(order => {
+                let matches = true;
+                
+                if (statusFilter && order.status !== statusFilter) {
+                    matches = false;
+                }
+                
+                if (dateFilter && order.date !== dateFilter) {
+                    matches = false;
+                }
+                
+                if (customerFilter && !order.customerName.toLowerCase().includes(customerFilter)) {
+                    matches = false;
+                }
+                
+                return matches;
+            });
+            
+            if (filteredOrders.length === 0) {
+                ordersTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-color); opacity: 0.7;">Nenhum pedido corresponde aos filtros</td></tr>';
+                return;
+            }
+            
+            filteredOrders.forEach(order => {
+                const row = document.createElement('tr');
+                const statusClass = order.status === 'completed' ? 'status-completed' : 
+                                  order.status === 'cancelled' ? 'status-cancelled' : 'status-pending';
+                const statusText = order.status === 'completed' ? 'Concluído' : 
+                                 order.status === 'cancelled' ? 'Cancelado' : 'Pendente';
+                
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.customerName}</td>
+                    <td>${new Date(order.date).toLocaleDateString('pt-BR')}</td>
+                    <td>R$ ${order.total.toFixed(2)}</td>
+                    <td><span class="${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view-btn" onclick="viewOrder(${order.id})" title="Visualizar">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteOrder(${order.id})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                ordersTableBody.appendChild(row);
+            });
+        }
+        
+        // Visualizar pedido
+        window.viewOrder = function(id) {
+            const orders = JSON.parse(localStorage.getItem('adminOrders')) || [];
+            const order = orders.find(o => o.id === id);
+            
+            if (order) {
+                modalTitle.textContent = `Pedido #${order.id}`;
+                document.getElementById('orderId').textContent = order.id;
+                document.getElementById('orderCustomer').textContent = order.customerName;
+                document.getElementById('orderDate').textContent = new Date(order.date).toLocaleDateString('pt-BR');
+                document.getElementById('orderStatus').value = order.status;
+                document.getElementById('orderTotal').textContent = `R$ ${order.total.toFixed(2)}`;
+                
+                // Carregar itens do pedido
+                const orderItemsList = document.getElementById('orderItemsList');
+                orderItemsList.innerHTML = '';
+                
+                if (order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'order-item';
+                        itemElement.innerHTML = `
+                            <div>${item.name || item}</div>
+                            <div>R$ ${(item.price || 0).toFixed(2)}</div>
+                        `;
+                        orderItemsList.appendChild(itemElement);
+                    });
+                } else {
+                    orderItemsList.innerHTML = '<p>Nenhum item encontrado</p>';
+                }
+                
+                // Salvar ID do pedido para uso posterior
+                document.getElementById('saveOrderStatus').setAttribute('data-order-id', order.id);
+                
+                orderModal.style.display = 'flex';
+            }
+        };
+        
+        // Fechar modal
+        closeModal.addEventListener('click', function() {
+            orderModal.style.display = 'none';
+        });
+        
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(e) {
+            if (e.target === orderModal) {
+                orderModal.style.display = 'none';
+            }
+        });
+        
+        // Salvar status do pedido
+        saveOrderStatus.addEventListener('click', function() {
+            const orderId = parseInt(this.getAttribute('data-order-id'));
+            const newStatus = document.getElementById('orderStatus').value;
+            
+            const orders = JSON.parse(localStorage.getItem('adminOrders')) || [];
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = newStatus;
+                localStorage.setItem('adminOrders', JSON.stringify(orders));
+                loadOrders();
+                orderModal.style.display = 'none';
+                showNotification('Status do pedido atualizado com sucesso!', 'success');
+            }
+        });
+        
+        // Excluir pedido
+        window.deleteOrder = function(id) {
+            if (confirm('Tem certeza que deseja excluir este pedido?')) {
+                const orders = JSON.parse(localStorage.getItem('adminOrders')) || [];
+                const filteredOrders = orders.filter(o => o.id !== id);
+                
+                localStorage.setItem('adminOrders', JSON.stringify(filteredOrders));
+                loadOrders();
+                showNotification('Pedido excluído com sucesso!', 'success');
+            }
+        };
+        
+        // Aplicar filtros
+        applyFilters.addEventListener('click', function() {
+            loadOrders();
+        });
+        
+        // Função para mostrar notificações
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+                background: ${type === 'success' ? '#4CAF50' : '#ff5555'};
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Inicializar dados padrão se não existirem
+        function initializeDefaultData() {
+            if (!localStorage.getItem('adminOrders')) {
+                const defaultOrders = [
+                    { id: 1001, customerName: 'João Silva', total: 50, date: '2023-10-01', status: 'completed', items: ['Fortnite'] },
+                    { id: 1002, customerName: 'Maria Santos', total: 200, date: '2023-10-05', status: 'completed', items: ['Minecraft', 'Valorant'] },
+                    { id: 1003, customerName: 'Pedro Oliveira', total: 120, date: '2023-10-10', status: 'pending', items: ['GTA V'] },
+                    { id: 1004, customerName: 'Ana Costa', total: 300, date: '2023-10-15', status: 'completed', items: ['FIFA 23'] },
+                    { id: 1005, customerName: 'Carlos Lima', total: 10, date: '2023-10-20', status: 'cancelled', items: ['ROBLOX'] }
+                ];
+                localStorage.setItem('adminOrders', JSON.stringify(defaultOrders));
+            }
+        }
+        
+        // Inicializar e carregar pedidos
+        initializeDefaultData();
+        loadOrders();
+        
+        // Adicionar estilo de animação para notificações
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Carrinho</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .cart-page {
+            padding: 40px 0;
+        }
+        
+        .cart-header {
+            margin-bottom: 30px;
+        }
+        
+        .cart-container {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cart-items {
+            margin-bottom: 30px;
+        }
+        
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.2);
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-price {
+            color: var(--primary-color);
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background: rgba(58, 134, 255, 0.2);
+            border: none;
+            border-radius: 4px;
+            color: var(--primary-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .quantity-input {
+            width: 40px;
+            text-align: center;
+            margin: 0 10px;
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff5555;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        
+        .cart-summary {
+            background: rgba(15, 15, 27, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .summary-total {
+            font-weight: 600;
+            font-size: 1.2rem;
+            border-top: 1px solid rgba(58, 134, 255, 0.3);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 50px 0;
+        }
+        
+        .empty-cart i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .empty-cart h3 {
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .cart-item-image {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+      <header>
+    <div class="container">
+        <div class="logo">
+            <a href="index.html"><h1>Game<span>Store</span></h1></a>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="buy.html">Comprar Jogos</a></li>
+                <li><a href="about.html">Sobre</a></li>
+                <li><a href="support.html">Suporte</a></li>
+                <!-- ADICIONE ESTA LINHA -->
+                <li><a href="admin.index.html" style="color: #ff5555;"><i class="fas fa-lock"></i> Admin</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <a href="cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn login-btn">Login</a>
+                <a href="register.html" class="btn register-btn">Cadastre-se</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+    <main class="cart-page container">
+        <div class="cart-header">
+            <h2>Seu Carrinho</h2>
+        </div>
+        
+        <div class="cart-container">
+            <div id="cart-content">
+                <!-- Conteúdo do carrinho será preenchido dinamicamente -->
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <h2>Game<span>Store</span></h2>
+                <p>© 2023 GameStore. Todos os direitos reservados.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Links</h3>
+                <ul>
+                    <li><a href="#">Termos de Serviço</a></li>
+                    <li><a href="#">Política de Privacidade</a></li>
+                    <li><a href="support.html">FAQ</a></li>
+                    <li><a href="support.html">Contato</a></li>
+                </ul>
+            </div>
+            <div class="footer-social">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartContent = document.getElementById('cart-content');
+            const cartCount = document.getElementById('cart-count');
+            
+            function loadCart() {
+                const cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+                updateCartCount(cart);
+                
+                if (cart.length === 0) {
+                    cartContent.innerHTML = `
+                        <div class="empty-cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>Seu carrinho está vazio</h3>
+                            <p>Adicione jogos ao seu carrinho para continuar</p>
+                            <a href="buy.html" class="btn buy-btn">Comprar Jogos</a>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = `
+                    <div class="cart-items" id="cart-items">
+                        ${cart.map(item => `
+                            <div class="cart-item" data-id="${item.id}">
+                                <img src="${getGameImage(item.id)}" alt="${item.name}" class="cart-item-image">
+                                <div class="cart-item-details">
+                                    <div class="cart-item-title">${item.name}</div>
+                                    <div class="cart-item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+                                    <div class="cart-item-controls">
+                                        <button class="quantity-btn decrease">-</button>
+                                        <input type="text" class="quantity-input" value="${item.quantity}" readonly>
+                                        <button class="quantity-btn increase">+</button>
+                                        <button class="remove-btn">
+                                            <i class="fas fa-trash"></i> Remover
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="cart-item-total">
+                                    R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="cart-summary">
+                        ${cart.map(item => `
+                            <div class="summary-row">
+                                <span>${item.name} (${item.quantity}x)</span>
+                                <span>R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+                            </div>
+                        `).join('')}
+                        <div class="summary-row summary-total">
+                            <span>Total</span>
+                            <span id="cart-total">R$ ${calculateTotal(cart).toFixed(2).replace('.', ',')}</span>
+                        </div>
+                    </div>
+                    <button class="btn buy-btn checkout-btn">Finalizar Compra</button>
+                `;
+                
+                cartContent.innerHTML = html;
+                
+                // Adiciona eventos
+                document.querySelectorAll('.increase').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.closest('.cart-item').getAttribute('data-id');
+                        updateQuantity(itemId, 1);
+                    });
+                });
+                
+                document.querySelectorAll('.decrease').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.closest('.cart-item').getAttribute('data-id');
+                        updateQuantity(itemId, -1);
+                    });
+                });
+                
+                document.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.closest('.cart-item').getAttribute('data-id');
+                        removeItem(itemId);
+                    });
+                });
+                
+                document.querySelector('.checkout-btn').addEventListener('click', checkout);
+            }
+            
+            function getGameImage(gameId) {
+                const images = {
+                    'fortnite': 'fortniteemg.webp',
+                    'minecraft': 'minecraftemg.webp',
+                    'gtav': 'gtavemg.jpg',
+                    'valorant': 'valorantemg.jpg_large',
+                    'fifa23': 'FIFA23EMG.jpg',
+                    'roblox': 'ROBLOXEMG.jpg',
+                    'fallguys': 'fall-guys-1920-x-1080-background-ce962lu2wvqf1w6v.jpg',
+                    'codmw2': 'callofdutyemg.jpeg'
+                };
+                return images[gameId.toLowerCase()] || 'placeholder.jpg';
+            }
+            
+            function calculateTotal(cart) {
+                return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            }
+            
+            function updateQuantity(itemId, change) {
+                const cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+                const item = cart.find(i => i.id === itemId);
+                
+                if (item) {
+                    item.quantity += change;
+                    
+                    if (item.quantity <= 0) {
+                        cart.splice(cart.indexOf(item), 1);
+                    }
+                    
+                    localStorage.setItem('gameStoreCart', JSON.stringify(cart));
+                    loadCart();
+                }
+            }
+            
+            function removeItem(itemId) {
+                const cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+                const newCart = cart.filter(item => item.id !== itemId);
+                localStorage.setItem('gameStoreCart', JSON.stringify(newCart));
+                loadCart();
+            }
+            
+            function updateCartCount(cart) {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCount.textContent = totalItems;
+            }
+            
+            function checkout() {
+                const cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+                
+                if (cart.length === 0) {
+                    alert('Seu carrinho está vazio!');
+                    return;
+                }
+                
+                alert('Compra finalizada com sucesso! Redirecionando...');
+                localStorage.removeItem('gameStoreCart');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+            
+            // Marca link ativo no menu
+            const currentPage = location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('nav a').forEach(link => {
+                if(link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Carrega o carrinho
+            loadCart();
+        });
+    </script>
+</body>
+</html>

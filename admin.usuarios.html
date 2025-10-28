@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Admin Usuários</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .admin-header {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.3);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-logo h2 {
+            background: linear-gradient(90deg, #3a86ff, #83aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .admin-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .admin-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-menu a:hover, .admin-menu a.active {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-content {
+            margin-top: 80px;
+            padding: 30px 0;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .add-user-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .add-user-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .users-table-container {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .users-table th {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.3);
+        }
+        
+        .users-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.1);
+            color: var(--text-color);
+        }
+        
+        .users-table tr:hover {
+            background: rgba(58, 134, 255, 0.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .edit-btn {
+            color: var(--primary-color);
+            background: rgba(58, 134, 255, 0.1);
+        }
+        
+        .edit-btn:hover {
+            background: rgba(58, 134, 255, 0.2);
+        }
+        
+        .delete-btn {
+            color: #ff5555;
+            background: rgba(255, 85, 85, 0.1);
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 85, 85, 0.2);
+        }
+        
+        .logout-btn {
+            background: rgba(255, 85, 85, 0.2);
+            color: #ff5555;
+            border: 1px solid rgba(255, 85, 85, 0.5);
+            padding: 8px 16px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 85, 85, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .close-modal:hover {
+            color: #ff5555;
+        }
+        
+        .modal-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .modal-form label {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .modal-form input, .modal-form select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(15, 15, 27, 0.5);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .modal-form input:focus, .modal-form select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(58, 134, 255, 0.2);
+        }
+        
+        .save-user-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        
+        .filter-section {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(15, 15, 27, 0.5);
+            color: var(--text-color);
+        }
+        
+        .apply-filters {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .apply-filters:hover {
+            background: var(--primary-dark);
+        }
+        
+        .user-active {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .user-inactive {
+            color: #ff5555;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container admin-nav">
+            <div class="admin-logo">
+                <h2>GameStore Admin</h2>
+            </div>
+            
+            <nav>
+                <ul class="admin-menu">
+                    <li><a href="admin.dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="admin.produtos.html"><i class="fas fa-gamepad"></i> Produtos</a></li>
+                    <li><a href="admin.pedidos.html"><i class="fas fa-shopping-cart"></i> Pedidos</a></li>
+                    <li><a href="admin.usuarios.html" class="active"><i class="fas fa-users"></i> Usuários</a></li>
+                </ul>
+            </nav>
+            
+            <div class="admin-user">
+                <span id="adminUsername">Admin</span>
+                <button class="btn logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-content container">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Gerenciar Usuários</h1>
+                <p>Visualize e gerencie todos os usuários da loja</p>
+            </div>
+            <button class="btn add-user-btn" id="addUserBtn">
+                <i class="fas fa-plus"></i> Adicionar Usuário
+            </button>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="nameFilter">Nome</label>
+                    <input type="text" id="nameFilter" placeholder="Nome do usuário">
+                </div>
+                <div class="filter-group">
+                    <label for="emailFilter">Email</label>
+                    <input type="text" id="emailFilter" placeholder="Email do usuário">
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="">Todos os status</option>
+                        <option value="active">Ativo</option>
+                        <option value="inactive">Inativo</option>
+                    </select>
+                </div>
+            </div>
+            <button class="apply-filters" id="applyFilters">Aplicar Filtros</button>
+        </div>
+        
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Data de Registro</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Usuários serão carregados aqui -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal para adicionar/editar usuário -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Adicionar Usuário</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <form class="modal-form" id="userForm">
+                <div class="form-group">
+                    <label for="userName">Nome</label>
+                    <input type="text" id="userName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userEmail">Email</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userPhone">Telefone</label>
+                    <input type="tel" id="userPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userStatus">Status</label>
+                    <select id="userStatus" required>
+                        <option value="active">Ativo</option>
+                        <option value="inactive">Inativo</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userPassword">Senha</label>
+                    <input type="password" id="userPassword" placeholder="Deixe em branco para manter atual">
+                </div>
+                
+                <button type="submit" class="btn auth-btn save-user-btn">
+                    <i class="fas fa-save"></i> Salvar Usuário
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Verificar se o admin está logado
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin.index.html';
+        }
+        
+        // Exibir nome do usuário admin
+        document.getElementById('adminUsername').textContent = localStorage.getItem('adminUsername') || 'Admin';
+        
+        // Botão de logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'admin.index.html';
+        });
+        
+        // Elementos do DOM
+        const usersTableBody = document.getElementById('usersTableBody');
+        const userModal = document.getElementById('userModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+        const userForm = document.getElementById('userForm');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const applyFilters = document.getElementById('applyFilters');
+        
+        // Carregar usuários
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+            usersTableBody.innerHTML = '';
+            
+            if (users.length === 0) {
+                usersTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-color); opacity: 0.7;">Nenhum usuário encontrado</td></tr>';
+                return;
+            }
+            
+            // Aplicar filtros
+            const nameFilter = document.getElementById('nameFilter').value.toLowerCase();
+            const emailFilter = document.getElementById('emailFilter').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const filteredUsers = users.filter(user => {
+                let matches = true;
+                
+                if (nameFilter && !user.name.toLowerCase().includes(nameFilter)) {
+                    matches = false;
+                }
+                
+                if (emailFilter && !user.email.toLowerCase().includes(emailFilter)) {
+                    matches = false;
+                }
+                
+                if (statusFilter && user.status !== statusFilter) {
+                    matches = false;
+                }
+                
+                return matches;
+            });
+            
+            if (filteredUsers.length === 0) {
+                usersTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-color); opacity: 0.7;">Nenhum usuário corresponde aos filtros</td></tr>';
+                return;
+            }
+            
+            filteredUsers.forEach(user => {
+                const row = document.createElement('tr');
+                const statusClass = user.status === 'active' ? 'user-active' : 'user-inactive';
+                const statusText = user.status === 'active' ? 'Ativo' : 'Inativo';
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone || '-'}</td>
+                    <td><span class="${statusClass}">${statusText}</span></td>
+                    <td>${new Date(user.registrationDate).toLocaleDateString('pt-BR')}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn" onclick="editUser(${user.id})" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteUser(${user.id})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                usersTableBody.appendChild(row);
+            });
+        }
+        
+        // Abrir modal para adicionar usuário
+        addUserBtn.addEventListener('click', function() {
+            modalTitle.textContent = 'Adicionar Usuário';
+            userForm.reset();
+            userForm.setAttribute('data-mode', 'add');
+            userModal.style.display = 'flex';
+        });
+        
+        // Fechar modal
+        closeModal.addEventListener('click', function() {
+            userModal.style.display = 'none';
+        });
+        
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(e) {
+            if (e.target === userModal) {
+                userModal.style.display = 'none';
+            }
+        });
+        
+        // Editar usuário
+        window.editUser = function(id) {
+            const users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+            const user = users.find(u => u.id === id);
+            
+            if (user) {
+                modalTitle.textContent = 'Editar Usuário';
+                document.getElementById('userName').value = user.name;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userPhone').value = user.phone || '';
+                document.getElementById('userStatus').value = user.status;
+                document.getElementById('userPassword').placeholder = 'Deixe em branco para manter atual';
+                
+                userForm.setAttribute('data-mode', 'edit');
+                userForm.setAttribute('data-user-id', user.id);
+                
+                userModal.style.display = 'flex';
+            }
+        };
+        
+        // Salvar usuário (adicionar ou editar)
+        userForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const mode = this.getAttribute('data-mode');
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const phone = document.getElementById('userPhone').value;
+            const status = document.getElementById('userStatus').value;
+            const password = document.getElementById('userPassword').value;
+            
+            let users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+            
+            if (mode === 'add') {
+                // Verificar se o email já existe
+                if (users.some(u => u.email === email)) {
+                    showNotification('Já existe um usuário com este email!', 'error');
+                    return;
+                }
+                
+                // Criar novo usuário
+                const newUser = {
+                    id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    status: status,
+                    password: password || '123456', // Senha padrão se não for informada
+                    registrationDate: new Date().toISOString().split('T')[0]
+                };
+                
+                users.push(newUser);
+                showNotification('Usuário adicionado com sucesso!', 'success');
+            } else {
+                // Editar usuário existente
+                const userId = parseInt(this.getAttribute('data-user-id'));
+                const userIndex = users.findIndex(u => u.id === userId);
+                
+                if (userIndex !== -1) {
+                    // Verificar se o email já existe em outro usuário
+                    if (users.some((u, index) => u.email === email && index !== userIndex)) {
+                        showNotification('Já existe um usuário com este email!', 'error');
+                        return;
+                    }
+                    
+                    users[userIndex].name = name;
+                    users[userIndex].email = email;
+                    users[userIndex].phone = phone;
+                    users[userIndex].status = status;
+                    
+                    // Atualizar senha apenas se foi fornecida
+                    if (password) {
+                        users[userIndex].password = password;
+                    }
+                    
+                    showNotification('Usuário atualizado com sucesso!', 'success');
+                }
+            }
+            
+            localStorage.setItem('adminUsers', JSON.stringify(users));
+            loadUsers();
+            userModal.style.display = 'none';
+        });
+        
+        // Excluir usuário
+        window.deleteUser = function(id) {
+            if (confirm('Tem certeza que deseja excluir este usuário?')) {
+                const users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+                const filteredUsers = users.filter(u => u.id !== id);
+                
+                localStorage.setItem('adminUsers', JSON.stringify(filteredUsers));
+                loadUsers();
+                showNotification('Usuário excluído com sucesso!', 'success');
+            }
+        };
+        
+        // Aplicar filtros
+        applyFilters.addEventListener('click', function() {
+            loadUsers();
+        });
+        
+        // Função para mostrar notificações
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+                background: ${type === 'success' ? '#4CAF50' : '#ff5555'};
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Inicializar dados padrão se não existirem
+        function initializeDefaultData() {
+            if (!localStorage.getItem('adminUsers')) {
+                const defaultUsers = [
+                    { id: 1, name: 'João Silva', email: 'joao@email.com', phone: '(11) 99999-9999', status: 'active', password: '123456', registrationDate: '2023-01-15' },
+                    { id: 2, name: 'Maria Santos', email: 'maria@email.com', phone: '(11) 98888-8888', status: 'active', password: '123456', registrationDate: '2023-02-20' },
+                    { id: 3, name: 'Pedro Oliveira', email: 'pedro@email.com', phone: '(11) 97777-7777', status: 'active', password: '123456', registrationDate: '2023-03-10' },
+                    { id: 4, name: 'Ana Costa', email: 'ana@email.com', phone: '(11) 96666-6666', status: 'inactive', password: '123456', registrationDate: '2023-04-05' },
+                    { id: 5, name: 'Carlos Lima', email: 'carlos@email.com', phone: '(11) 95555-5555', status: 'active', password: '123456', registrationDate: '2023-05-12' }
+                ];
+                localStorage.setItem('adminUsers', JSON.stringify(defaultUsers));
+            }
+        }
+        
+        // Inicializar e carregar usuários
+        initializeDefaultData();
+        loadUsers();
+        
+        // Adicionar estilo de animação para notificações
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

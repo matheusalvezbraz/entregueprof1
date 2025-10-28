@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .admin-header {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.3);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-logo h2 {
+            background: linear-gradient(90deg, #3a86ff, #83aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .admin-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .admin-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-menu a:hover, .admin-menu a.active {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-content {
+            margin-top: 80px;
+            padding: 30px 0;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .page-title {
+            margin-bottom: 30px;
+        }
+        
+        .page-title h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            background: linear-gradient(90deg, #3a86ff, #83aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-label {
+            color: var(--text-color);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .dashboard-section {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-info {
+            flex: 1;
+        }
+        
+        .order-id {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .order-customer {
+            color: var(--text-color);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .order-amount {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 85, 85, 0.2);
+            color: #ff5555;
+            border: 1px solid rgba(255, 85, 85, 0.5);
+            padding: 8px 16px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 85, 85, 0.3);
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: var(--text-color);
+            opacity: 0.7;
+            padding: 40px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container admin-nav">
+            <div class="admin-logo">
+                <h2>GameStore Admin</h2>
+            </div>
+            
+            <nav>
+                <ul class="admin-menu">
+                    <li><a href="admin-dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="admin.produtos.html"><i class="fas fa-gamepad"></i> Produtos</a></li>
+                    <li><a href="admin.pedidos.html"><i class="fas fa-shopping-cart"></i> Pedidos</a></li>
+                    <li><a href="admin.usuarios.html"><i class="fas fa-users"></i> Usuários</a></li>
+                </ul>
+            </nav>
+            
+            <div class="admin-user">
+                <span id="adminUsername">Admin</span>
+                <button class="btn logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-content container">
+        <div class="page-title">
+            <h1>Dashboard</h1>
+            <p>Visão geral da sua loja</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-number" id="totalVendas">0</div>
+                <div class="stat-label">Vendas Totais</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <div class="stat-number" id="totalProdutos">0</div>
+                <div class="stat-label">Produtos Cadastrados</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number" id="totalUsuarios">0</div>
+                <div class="stat-label">Usuários Registrados</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-number" id="faturamento">R$ 0</div>
+                <div class="stat-label">Faturamento Total</div>
+            </div>
+        </div>
+        
+        <div class="dashboard-section">
+            <h3 class="section-title"><i class="fas fa-clock"></i> Pedidos Recentes</h3>
+            <div id="recentOrdersList">
+                <p class="empty-message">Nenhum pedido recente</p>
+            </div>
+        </div>
+        
+        <div class="dashboard-section">
+            <h3 class="section-title"><i class="fas fa-chart-line"></i> Estatísticas Rápidas</h3>
+            <div id="quickStats">
+                <p class="empty-message">Carregando estatísticas...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Verificar se o admin está logado
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin.html';
+        }
+        
+        // Exibir nome do usuário admin
+        document.getElementById('adminUsername').textContent = localStorage.getItem('adminUsername') || 'Admin';
+        
+        // Botão de logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'admin.html';
+        });
+        
+        // Inicializar dados padrão
+        function initializeDefaultData() {
+            if (!localStorage.getItem('adminProducts')) {
+                const defaultProducts = [
+                    { id: 1, name: 'Fortnite', price: 50, category: 'Battle Royale', stock: 100, description: 'Jogo battle royale popular', image: 'fortniteemg.webp' },
+                    { id: 2, name: 'Minecraft', price: 80, category: 'Sandbox', stock: 75, description: 'Jogo de construção e aventura', image: 'minecraftemg.webp' },
+                    { id: 3, name: 'GTA V', price: 120, category: 'Ação', stock: 50, description: 'Jogo de mundo aberto', image: 'gtavemg.jpg' },
+                    { id: 4, name: 'Valorant', price: 30, category: 'FPS', stock: 200, description: 'Jogo de tiro tático', image: 'valorantemg.jpg_large' }
+                ];
+                localStorage.setItem('adminProducts', JSON.stringify(defaultProducts));
+            }
+            
+            if (!localStorage.getItem('adminUsers')) {
+                const defaultUsers = [
+                    { id: 1, name: 'João Silva', email: 'joao@email.com', registrationDate: '2023-01-15', purchases: 3 },
+                    { id: 2, name: 'Maria Santos', email: 'maria@email.com', registrationDate: '2023-02-20', purchases: 5 },
+                    { id: 3, name: 'Pedro Oliveira', email: 'pedro@email.com', registrationDate: '2023-03-10', purchases: 2 }
+                ];
+                localStorage.setItem('adminUsers', JSON.stringify(defaultUsers));
+            }
+            
+            if (!localStorage.getItem('adminOrders')) {
+                const defaultOrders = [
+                    { id: 1001, customerName: 'João Silva', total: 50, date: '2023-10-01', status: 'completed', items: ['Fortnite'] },
+                    { id: 1002, customerName: 'Maria Santos', total: 200, date: '2023-10-05', status: 'completed', items: ['Minecraft', 'Valorant'] },
+                    { id: 1003, customerName: 'Pedro Oliveira', total: 120, date: '2023-10-10', status: 'pending', items: ['GTA V'] }
+                ];
+                localStorage.setItem('adminOrders', JSON.stringify(defaultOrders));
+            }
+        }
+        
+        // Carregar dados do dashboard
+        function loadDashboardData() {
+            // Carregar produtos
+            const products = JSON.parse(localStorage.getItem('adminProducts')) || [];
+            document.getElementById('totalProdutos').textContent = products.length;
+            
+            // Carregar usuários
+            const users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+            document.getElementById('totalUsuarios').textContent = users.length;
+            
+            // Carregar pedidos
+            const orders = JSON.parse(localStorage.getItem('adminOrders')) || [];
+            document.getElementById('totalVendas').textContent = orders.length;
+            
+            // Calcular faturamento
+            let revenue = 0;
+            orders.forEach(order => {
+                revenue += order.total;
+            });
+            document.getElementById('faturamento').textContent = `R$ ${revenue.toFixed(2)}`;
+            
+            // Exibir pedidos recentes (últimos 5)
+            const recentOrders = orders.slice(-5).reverse();
+            const ordersList = document.getElementById('recentOrdersList');
+            
+            if (recentOrders.length > 0) {
+                ordersList.innerHTML = '';
+                recentOrders.forEach(order => {
+                    const orderElement = document.createElement('div');
+                    orderElement.className = 'order-item';
+                    orderElement.innerHTML = `
+                        <div class="order-info">
+                            <div class="order-id">Pedido #${order.id}</div>
+                            <div class="order-customer">${order.customerName} • ${new Date(order.date).toLocaleDateString('pt-BR')}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="order-amount">R$ ${order.total.toFixed(2)}</div>
+                            <div class="order-status ${order.status === 'completed' ? 'status-completed' : 'status-pending'}">
+                                ${order.status === 'completed' ? 'Concluído' : 'Pendente'}
+                            </div>
+                        </div>
+                    `;
+                    ordersList.appendChild(orderElement);
+                });
+            }
+            
+            // Estatísticas rápidas
+            const quickStats = document.getElementById('quickStats');
+            const completedOrders = orders.filter(order => order.status === 'completed').length;
+            const pendingOrders = orders.filter(order => order.status === 'pending').length;
+            const lowStockProducts = products.filter(product => product.stock < 10).length;
+            
+            quickStats.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: rgba(58, 134, 255, 0.1); padding: 15px; border-radius: 8px;">
+                        <div style="color: var(--primary-color); font-weight: bold;">Pedidos Concluídos</div>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${completedOrders}</div>
+                    </div>
+                    <div style="background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 8px;">
+                        <div style="color: #FF9800; font-weight: bold;">Pedidos Pendentes</div>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${pendingOrders}</div>
+                    </div>
+                    <div style="background: rgba(255, 85, 85, 0.1); padding: 15px; border-radius: 8px;">
+                        <div style="color: #ff5555; font-weight: bold;">Produtos com Estoque Baixo</div>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${lowStockProducts}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Inicializar e carregar dados
+        initializeDefaultData();
+        loadDashboardData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Gerenciar Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .admin-header {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.3);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-logo h2 {
+            background: linear-gradient(90deg, #3a86ff, #83aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .admin-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .admin-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-menu a:hover, .admin-menu a.active {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-content {
+            margin-top: 80px;
+            padding: 30px 0;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .add-product-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .add-product-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .products-table-container {
+            background: rgba(15, 15, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+        
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .products-table th {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-color);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.3);
+        }
+        
+        .products-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(58, 134, 255, 0.1);
+            color: var(--text-color);
+        }
+        
+        .products-table tr:hover {
+            background: rgba(58, 134, 255, 0.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .edit-btn {
+            color: var(--primary-color);
+            background: rgba(58, 134, 255, 0.1);
+        }
+        
+        .edit-btn:hover {
+            background: rgba(58, 134, 255, 0.2);
+        }
+        
+        .delete-btn {
+            color: #ff5555;
+            background: rgba(255, 85, 85, 0.1);
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 85, 85, 0.2);
+        }
+        
+        .logout-btn {
+            background: rgba(255, 85, 85, 0.2);
+            color: #ff5555;
+            border: 1px solid rgba(255, 85, 85, 0.5);
+            padding: 8px 16px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 85, 85, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: rgba(15, 15, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .close-modal:hover {
+            color: #ff5555;
+        }
+        
+        .modal-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .modal-form label {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .modal-form input, .modal-form textarea, .modal-form select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(15, 15, 27, 0.5);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .modal-form input:focus, .modal-form textarea:focus, .modal-form select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(58, 134, 255, 0.2);
+        }
+        
+        .modal-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .save-product-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        
+        .stock-low {
+            color: #ff5555;
+            font-weight: bold;
+        }
+        
+        .stock-ok {
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container admin-nav">
+            <div class="admin-logo">
+                <h2>GameStore Admin</h2>
+            </div>
+            
+            <nav>
+                <ul class="admin-menu">
+                    <li><a href="admin.dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="admin.produtos.html" class="active"><i class="fas fa-gamepad"></i> Produtos</a></li>
+                    <li><a href="admin.pedidos.html"><i class="fas fa-shopping-cart"></i> Pedidos</a></li>
+                    <li><a href="admin.usuarios.html"><i class="fas fa-users"></i> Usuários</a></li>
+                </ul>
+            </nav>
+            
+            <div class="admin-user">
+                <span id="adminUsername">Admin</span>
+                <button class="btn logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-content container">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Gerenciar Produtos</h1>
+                <p>Adicione, edite ou remova produtos da loja</p>
+            </div>
+            <button class="btn add-product-btn" id="addProductBtn">
+                <i class="fas fa-plus"></i> Adicionar Produto
+            </button>
+        </div>
+        
+        <div class="products-table-container">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Preço</th>
+                        <th>Categoria</th>
+                        <th>Estoque</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    <!-- Produtos serão carregados aqui -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal para adicionar/editar produto -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Adicionar Produto</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <form class="modal-form" id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-group">
+                    <label for="productName">Nome do Produto</label>
+                    <input type="text" id="productName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productPrice">Preço (R$)</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productCategory">Categoria</label>
+                    <select id="productCategory" required>
+                        <option value="">Selecione uma categoria</option>
+                        <option value="Battle Royale">Battle Royale</option>
+                        <option value="Sandbox">Sandbox</option>
+                        <option value="Ação">Ação</option>
+                        <option value="FPS">FPS</option>
+                        <option value="Esportes">Esportes</option>
+                        <option value="RPG">RPG</option>
+                        <option value="Estratégia">Estratégia</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productStock">Estoque</label>
+                    <input type="number" id="productStock" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription">Descrição</label>
+                    <textarea id="productDescription" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productImage">URL da Imagem</label>
+                    <input type="text" id="productImage" placeholder="ex: nome-da-imagem.jpg">
+                </div>
+                
+                <button type="submit" class="btn auth-btn save-product-btn">
+                    <i class="fas fa-save"></i> Salvar Produto
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Verificar se o admin está logado
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin.html';
+        }
+        
+        // Exibir nome do usuário admin
+        document.getElementById('adminUsername').textContent = localStorage.getItem('adminUsername') || 'Admin';
+        
+        // Botão de logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'admin.html';
+        });
+        
+        // Elementos do DOM
+        const productsTableBody = document.getElementById('productsTableBody');
+        const productModal = document.getElementById('productModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const productForm = document.getElementById('productForm');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const closeModal = document.getElementById('closeModal');
+        
+        // Carregar produtos
+        function loadProducts() {
+            const products = JSON.parse(localStorage.getItem('adminProducts')) || [];
+            productsTableBody.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-color); opacity: 0.7;">Nenhum produto cadastrado</td></tr>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                const stockClass = product.stock < 10 ? 'stock-low' : 'stock-ok';
+                const stockText = product.stock < 10 ? `${product.stock} (Baixo)` : product.stock;
+                
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td><strong>${product.name}</strong></td>
+                    <td>R$ ${product.price.toFixed(2)}</td>
+                    <td>${product.category}</td>
+                    <td class="${stockClass}">${stockText}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit-btn" onclick="editProduct(${product.id})" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                productsTableBody.appendChild(row);
+            });
+        }
+        
+        // Abrir modal para adicionar produto
+        addProductBtn.addEventListener('click', function() {
+            modalTitle.textContent = 'Adicionar Produto';
+            productForm.reset();
+            document.getElementById('productId').value = '';
+            productModal.style.display = 'flex';
+        });
+        
+        // Fechar modal
+        closeModal.addEventListener('click', function() {
+            productModal.style.display = 'none';
+        });
+        
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(e) {
+            if (e.target === productModal) {
+                productModal.style.display = 'none';
+            }
+        });
+        
+        // Salvar produto (adicionar ou editar)
+        productForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productId').value;
+            const productName = document.getElementById('productName').value;
+            const productPrice = parseFloat(document.getElementById('productPrice').value);
+            const productCategory = document.getElementById('productCategory').value;
+            const productStock = parseInt(document.getElementById('productStock').value);
+            const productDescription = document.getElementById('productDescription').value;
+            const productImage = document.getElementById('productImage').value;
+            
+            const products = JSON.parse(localStorage.getItem('adminProducts')) || [];
+            
+            if (productId) {
+                // Editar produto existente
+                const index = products.findIndex(p => p.id == productId);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name: productName,
+                        price: productPrice,
+                        category: productCategory,
+                        stock: productStock,
+                        description: productDescription,
+                        image: productImage
+                    };
+                }
+            } else {
+                // Adicionar novo produto
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({
+                    id: newId,
+                    name: productName,
+                    price: productPrice,
+                    category: productCategory,
+                    stock: productStock,
+                    description: productDescription,
+                    image: productImage
+                });
+            }
+            
+            localStorage.setItem('adminProducts', JSON.stringify(products));
+            loadProducts();
+            productModal.style.display = 'none';
+            
+            // Feedback visual
+            showNotification('Produto salvo com sucesso!', 'success');
+        });
+        
+        // Editar produto
+        window.editProduct = function(id) {
+            const products = JSON.parse(localStorage.getItem('adminProducts')) || [];
+            const product = products.find(p => p.id === id);
+            
+            if (product) {
+                modalTitle.textContent = 'Editar Produto';
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productImage').value = product.image || '';
+                
+                productModal.style.display = 'flex';
+            }
+        };
+        
+        // Excluir produto
+        window.deleteProduct = function(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                const products = JSON.parse(localStorage.getItem('adminProducts')) || [];
+                const filteredProducts = products.filter(p => p.id !== id);
+                
+                localStorage.setItem('adminProducts', JSON.stringify(filteredProducts));
+                loadProducts();
+                showNotification('Produto excluído com sucesso!', 'success');
+            }
+        };
+        
+        // Função para mostrar notificações
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+                background: ${type === 'success' ? '#4CAF50' : '#ff5555'};
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Inicializar dados padrão se não existirem
+        function initializeDefaultData() {
+            if (!localStorage.getItem('adminProducts')) {
+                const defaultProducts = [
+                    { id: 1, name: 'Fortnite', price: 50, category: 'Battle Royale', stock: 100, description: 'Jogo battle royale popular', image: 'fortniteemg.webp' },
+                    { id: 2, name: 'Minecraft', price: 80, category: 'Sandbox', stock: 75, description: 'Jogo de construção e aventura', image: 'minecraftemg.webp' },
+                    { id: 3, name: 'GTA V', price: 120, category: 'Ação', stock: 50, description: 'Jogo de mundo aberto', image: 'gtavemg.jpg' },
+                    { id: 4, name: 'Valorant', price: 30, category: 'FPS', stock: 200, description: 'Jogo de tiro tático', image: 'valorantemg.jpg_large' }
+                ];
+                localStorage.setItem('adminProducts', JSON.stringify(defaultProducts));
+            }
+        }
+        
+        // Inicializar e carregar produtos
+        initializeDefaultData();
+        loadProducts();
+        
+        // Adicionar estilo de animação para notificações
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

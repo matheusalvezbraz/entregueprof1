@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Detalhes do Jogo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .product-page {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .product-gallery {
+            flex: 1;
+        }
+        
+        .product-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--primary-color);
+        }
+        
+        .product-description {
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .product-meta {
+            margin-top: 30px;
+            background: rgba(15, 15, 27, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .meta-item {
+            margin-bottom: 10px;
+            display: flex;
+        }
+        
+        .meta-item strong {
+            width: 120px;
+            display: inline-block;
+            color: var(--primary-color);
+        }
+        
+        #add-to-cart {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+        }
+        
+        .product-rating {
+            color: #ffc107;
+            margin-bottom: 15px;
+        }
+        
+        .product-rating span {
+            color: var(--text-color);
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .product-page {
+                flex-direction: column;
+            }
+            
+            .product-title {
+                font-size: 1.5rem;
+            }
+            
+            .product-price {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+       <header>
+    <div class="container">
+        <div class="logo">
+            <a href="index.html"><h1>Game<span>Store</span></h1></a>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="buy.html">Comprar Jogos</a></li>
+                <li><a href="about.html">Sobre</a></li>
+                <li><a href="support.html">Suporte</a></li>
+                <!-- ADICIONE ESTA LINHA -->
+                <li><a href="admin.index.html" style="color: #ff5555;"><i class="fas fa-lock"></i> Admin</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <a href="cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn login-btn">Login</a>
+                <a href="register.html" class="btn register-btn">Cadastre-se</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <main class="container product-page">
+        <div class="product-gallery">
+            <img id="product-main-image" src="" alt="" class="product-image">
+            <div class="product-thumbnails">
+                <!-- Miniaturas seriam adicionadas dinamicamente -->
+            </div>
+        </div>
+        
+        <div class="product-info">
+            <h1 class="product-title" id="product-title">Carregando...</h1>
+            <div class="product-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+                <span>(Avaliações)</span>
+            </div>
+            
+            <div class="product-price" id="product-price">R$ 0,00</div>
+            
+            <button class="btn buy-btn" id="add-to-cart">Adicionar ao Carrinho</button>
+            
+            <div class="product-description">
+                <h3>Descrição</h3>
+                <p id="product-description">Carregando descrição do produto...</p>
+                
+                <h3>Características</h3>
+                <ul id="product-features">
+                    <!-- Carregado dinamicamente -->
+                </ul>
+            </div>
+            
+            <div class="product-meta">
+                <div class="meta-item">
+                    <strong>Desenvolvedor:</strong>
+                    <span id="product-developer">Carregando...</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Publicador:</strong>
+                    <span id="product-publisher">Carregando...</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Data de lançamento:</strong>
+                    <span id="product-release">Carregando...</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Categoria:</strong>
+                    <span id="product-category">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <h2>Game<span>Store</span></h2>
+                <p>© 2023 GameStore. Todos os direitos reservados.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Links</h3>
+                <ul>
+                    <li><a href="#">Termos de Serviço</a></li>
+                    <li><a href="#">Política de Privacidade</a></li>
+                    <li><a href="support.html">FAQ</a></li>
+                    <li><a href="support.html">Contato</a></li>
+                </ul>
+            </div>
+            <div class="footer-social">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dados dos produtos
+        const products = {
+            'fortnite': {
+                title: 'Fortnite',
+                price: 50,
+                image: 'fortniteemg.webp',
+                description: 'Fortnite é um jogo eletrônico multijogador online revelado originalmente em 2011, desenvolvido pela Epic Games e lançado como diferentes modos de jogo que compartilham a mesma jogabilidade e motor gráfico de jogo.',
+                features: [
+                    'Battle Royale gratuito',
+                    'Modo Criativo',
+                    'Eventos ao vivo',
+                    'Atualizações constantes'
+                ],
+                developer: 'Epic Games',
+                publisher: 'Epic Games',
+                release: '25 de julho de 2017',
+                category: 'Battle Royale'
+            },
+            'minecraft': {
+                title: 'Minecraft',
+                price: 80,
+                image: 'minecraftemg.webp',
+                description: 'Minecraft é um jogo eletrônico sandbox de sobrevivência desenvolvido pela Mojang Studios. Os jogadores exploram um mundo aberto tridimensional intencionalmente em blocos, pixelizado e gerado proceduralmente, podendo descobrir e extrair matérias-primas, criar ferramentas e itens, e construir estruturas ou terraplenagens.',
+                features: [
+                    'Mundo aberto infinito',
+                    'Modos Criativo e Sobrevivência',
+                    'Multiplayer online',
+                    'Personalização extensiva'
+                ],
+                developer: 'Mojang Studios',
+                publisher: 'Xbox Game Studios',
+                release: '18 de novembro de 2011',
+                category: 'Sandbox, Aventura'
+            },
+            'gtav': {
+                title: 'GTA V',
+                price: 120,
+                image: 'gtavemg.jpg',
+                description: 'Grand Theft Auto V para PC oferece aos jogadores a opção de explorar o gigantesco e premiado mundo de Los Santos e Blaine County em resoluções de até 4K e além, assim como a chance de experimentar o jogo rodando a 60 FPS.',
+                features: [
+                    'História com três protagonistas',
+                    'Mundo aberto detalhado',
+                    'Modo Online expansivo',
+                    'Grátficos de última geração'
+                ],
+                developer: 'Rockstar North',
+                publisher: 'Rockstar Games',
+                release: '14 de abril de 2015',
+                category: 'Ação, Aventura'
+            },
+            'valorant': {
+                title: 'Valorant',
+                price: 30,
+                image: 'valorantemg.jpg_large',
+                description: 'Valorant é um jogo de tiro tático em primeira pessoa gratuito desenvolvido e publicado pela Riot Games. Mistura elementos de Counter-Strike com habilidades de personagens únicas.',
+                features: [
+                    'Jogo de tiro tático 5v5',
+                    'Diversos agentes com habilidades únicas',
+                    'Precisão de mira essencial',
+                    'Atualizações frequentes'
+                ],
+                developer: 'Riot Games',
+                publisher: 'Riot Games',
+                release: '2 de junho de 2020',
+                category: 'FPS Tático'
+            },
+            'fifa23': {
+                title: 'FIFA 23',
+                price: 300,
+                image: 'FIFA23EMG.jpg',
+                description: 'FIFA 23 traz o jogo de futebol mais autêntico com os times, ligas e jogadores mais populares do mundo. O último jogo da série FIFA antes da mudança para EA Sports FC.',
+                features: [
+                    'Modo Carreira aprimorado',
+                    'HyperMotion2 para animações realistas',
+                    'Mulheres nos clubes e modo Volta',
+                    'Cross-play para partidas online'
+                ],
+                developer: 'EA Vancouver',
+                publisher: 'Electronic Arts',
+                release: '30 de setembro de 2022',
+                category: 'Esportes'
+            },
+            'roblox': {
+                title: 'ROBLOX',
+                price: 10,
+                image: 'ROBLOXEMG.jpg',
+                description: 'Roblox é uma plataforma global que reúne milhões de pessoas através de experiências compartilhadas. Os usuários podem criar, compartilhar e jogar em mundos virtuais imersivos criados por outros usuários.',
+                features: [
+                    'Milhões de jogos criados pela comunidade',
+                    'Ferramentas de criação fáceis de usar',
+                    'Jogue no PC, celular ou console',
+                    'Economia virtual com Robux'
+                ],
+                developer: 'Roblox Corporation',
+                publisher: 'Roblox Corporation',
+                release: '1 de setembro de 2006',
+                category: 'Plataforma, Sandbox'
+            },
+            'fallguys': {
+                title: 'Fall Guys',
+                price: 50,
+                image: 'fall-guys-1920-x-1080-background-ce962lu2wvqf1w6v.jpg',
+                description: 'Fall Guys é um jogo de battle royale party onde até 60 jogadores competem em rodadas cada vez mais caóticas até que apenas um vencedor permaneça. Corra, pule e caia em direção à vitória!',
+                features: [
+                    'Battle Royale estilo game show',
+                    'Mais de 50 rounds diferentes',
+                    'Customização divertida de personagens',
+                    'Cross-platform play'
+                ],
+                developer: 'Mediatonic',
+                publisher: 'Epic Games',
+                release: '4 de agosto de 2020',
+                category: 'Battle Royale, Party'
+            },
+            'codmw2': {
+                title: 'COD: MW2',
+                price: 350,
+                image: 'callofdutyemg.jpeg',
+                description: 'Call of Duty: Modern Warfare II é a sequência do aclamado Modern Warfare (2019), trazendo uma campanha cinematográfica, multiplayer inovador e o modo Warzone 2.0.',
+                features: [
+                    'Campanha intensa e cinematográfica',
+                    'Multiplayer com novos mapas e modos',
+                    'Sistema de armas avançado',
+                    'Integração com Warzone 2.0'
+                ],
+                developer: 'Infinity Ward',
+                publisher: 'Activision',
+                release: '28 de outubro de 2022',
+                category: 'FPS'
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtém o parâmetro da URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameId = urlParams.get('game') || 'fortnite';
+            const product = products[gameId] || products['fortnite'];
+            
+            // Preenche os dados do produto
+            document.getElementById('product-title').textContent = product.title;
+            document.getElementById('product-price').textContent = `R$ ${product.price.toFixed(2).replace('.', ',')}`;
+            document.getElementById('product-main-image').src = product.image;
+            document.getElementById('product-main-image').alt = product.title;
+            document.getElementById('product-description').textContent = product.description;
+            
+            const featuresList = document.getElementById('product-features');
+            product.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+            
+            document.getElementById('product-developer').textContent = product.developer;
+            document.getElementById('product-publisher').textContent = product.publisher;
+            document.getElementById('product-release').textContent = product.release;
+            document.getElementById('product-category').textContent = product.category;
+            
+            // Atualiza contador do carrinho
+            updateCartCount();
+            
+            // Botão de adicionar ao carrinho
+            document.getElementById('add-to-cart').addEventListener('click', function() {
+                addToCart(product);
+            });
+            
+            // Marca link ativo no menu
+            const currentPage = location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('nav a').forEach(link => {
+                if(link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        function addToCart(product) {
+            let cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+            const existingItem = cart.find(item => item.id === product.title.toLowerCase().replace(' ', ''));
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.title.toLowerCase().replace(' ', ''),
+                    name: product.title,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('gameStoreCart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Feedback visual
+            const feedback = document.createElement('div');
+            feedback.className = 'added-to-cart-feedback';
+            feedback.textContent = `${product.title} adicionado ao carrinho!`;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+            }, 2000);
+        }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('gameStoreCart')) || [];
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+        }
+    </script>
+
+    <style>
+        /* Feedback visual ao adicionar item */
+        .added-to-cart-feedback {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; bottom: 0; }
+            10% { opacity: 1; bottom: 20px; }
+            90% { opacity: 1; bottom: 20px; }
+            100% { opacity: 0; bottom: 0; }
+        }
+    </style>
+    <style>
+    /* Adicione isso junto com os outros estilos */
+    main.container.product-page {
+        margin-top: 100px; /* Adiciona espaço para o cabeçalho fixo */
+        padding-top: 20px;
+    }
+</style>
+</body>
+</html>
